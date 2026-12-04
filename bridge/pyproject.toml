@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claudegotchi"
+version = "0.1.0"
+description = "PC bridge for ClaudeGotchi, a Claude Code desk pet for the ESP32 Cheap Yellow Display"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["pyserial>=3.5"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+claudegotchi = "claudegotchi.__main__:main"
+
+[tool.setuptools]
+packages = ["claudegotchi"]
+
+[tool.setuptools.package-data]
+claudegotchi = ["pets.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

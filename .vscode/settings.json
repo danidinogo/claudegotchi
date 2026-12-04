@@ -1,0 +1,7 @@
+{
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/bridge",
+  "python.testing.pytestArgs": ["tests"],
+  "platformio-ide.activateProjectOnTextEditorChange": false,
+  "files.associations": { "*.h": "cpp" }
+}

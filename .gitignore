@@ -1,0 +1,22 @@
+# secrets and local config
+.env
+*.local.*
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+
+# platformio
+firmware/.pio/
+firmware/.vscode/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.idea/
