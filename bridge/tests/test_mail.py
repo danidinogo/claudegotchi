@@ -21,3 +21,16 @@ def test_ignores_years_and_unrelated_mail():
 def test_magic_link_fallback():
     label, clip = find_code("Sign in to Example", "Click https://example.com/auth/magic?t=abc to log in")
     assert label == "LINK" and clip.startswith("https://example.com/auth/magic")
+
+
+def test_magic_link_beats_postal_address():
+    body = ("Haz clic en el boton de abajo para terminar de iniciar sesion. Este enlace caduca en 10 minutos. "
+            "https://claude.ai/magic-link#abc:def Iniciar sesion ... "
+            "Anthropic, PBC 548 Market St, PMB 90375, San Francisco, CA 94104")
+    label, clip = find_code("Tu enlace seguro a Claude esta aqui | 2026-12-05 15:02:45", body)
+    assert clip == "https://claude.ai/magic-link#abc:def"
+
+
+def test_code_still_wins_over_link():
+    body = "Your verification code is 482913. Or sign in at https://example.com/login?t=x"
+    assert find_code("Sign in", body)[0] == "482913"

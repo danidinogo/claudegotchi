@@ -44,6 +44,10 @@ ALNUM = re.compile(r"(?<![\w-])((?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{3,5}
 MAGIC_LINK = re.compile(
     r"https?://[^\s\"'<>]+(?:login|signin|sign-in|magic|verify|auth|confirm|token)[^\s\"'<>]*", re.I)
 YEARS = re.compile(r"^(19|20)\d\d$")
+# numbers that follow these are part of a postal address, not a code
+ADDRESS = re.compile(
+    r"(?:\b(?i:pmb|p\.?o\.? box|box|suite|ste|apt|unit|floor|st|street|ave|avenue|rd|road|blvd|calle|n[ºo°])"
+    r"|\b[A-Z]{2}|c/)\.?,?\s*$")
 
 
 @dataclass
@@ -93,10 +97,14 @@ def find_code(subject: str, body: str) -> tuple[str, str] | None:
             digits = re.sub(r"\D", "", code)
             if YEARS.match(digits):
                 continue
-            score = bonus + (3 if len(digits) == 6 else 2)
             near = text[max(0, m.start() - 120): m.start()]
+            if ADDRESS.search(near[-25:]):
+                continue
+            score = bonus + (3 if len(digits) == 6 else 2)
             if KEYWORDS.search(near):
                 score += 2
+            elif not bonus:
+                score -= 3            # a bare number in the body: only if nothing better
             candidates.append((score, base + m.start(), digits))
         for m in ALNUM.finditer(text):
             near = text[max(0, m.start() - 120): m.start()]
@@ -105,12 +113,13 @@ def find_code(subject: str, body: str) -> tuple[str, str] | None:
 
     collect(subject, 0, 2)
     collect(body[:6000], 1000, 0)
-    if candidates:
-        best = max(candidates, key=lambda c: (c[0], -c[1]))
-        return best[2], best[2]
+    best = max(candidates, key=lambda c: (c[0], -c[1])) if candidates else None
     link = MAGIC_LINK.search(body)
-    if link:
+    # a magic link beats a number that has no "code" wording around it (postcodes, PO boxes...)
+    if link and (best is None or best[0] < 2):
         return t("link"), link.group(0)
+    if best:
+        return best[2], best[2]
     return None
 
 
