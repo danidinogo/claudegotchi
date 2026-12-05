@@ -69,13 +69,13 @@ class App:
             if text and text.startswith(("https://", "http://")):
                 # a magic sign-in link: open it in the default browser
                 if webbrowser.open(text):
-                    self.device.send({"t": "toast", "txt": t("opened"), "ms": 1500})
+                    self.device.send({"t": "toast", "txt": i18n.t("opened"), "ms": 1500})
                 else:
                     log.warning("could not open a browser for the sign-in link")
             elif text:
                 try:
                     copy_to_clipboard(text)
-                    self.device.send({"t": "toast", "txt": t("copied"), "ms": 1500})
+                    self.device.send({"t": "toast", "txt": i18n.t("copied"), "ms": 1500})
                 except Exception as e:
                     log.warning("clipboard failed: %s", e)
         elif kind == "refresh":
@@ -89,7 +89,7 @@ class App:
             if res:
                 self._push(res, force=True)
             else:
-                self.device.send({"t": "toast", "txt": t("no_coins"), "ms": 1500})
+                self.device.send({"t": "toast", "txt": i18n.t("no_coins"), "ms": 1500})
         elif kind == "use":
             pets = self.game.pets
             i = int(msg.get("i", -1))
