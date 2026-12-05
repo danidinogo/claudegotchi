@@ -29,7 +29,7 @@ The ESP32 only draws and reads the touch screen. The bridge does everything else
 | `transcripts.py` | Reads transcripts incrementally by byte offset and dedupes by message id. Prices tokens with a per-model table. |
 | `mail.py` | IMAP watcher that finds verification codes and magic links with a regex. |
 | `game.py` | Needs, coins and gacha. Persists to `~/.claudegotchi/game.json` and catches up on time spent offline (at most 24 h). |
-| `device.py` | Serial auto-detection (CH340, CP210x, ESP32 native USB) and reconnects. It opens the port with DTR/RTS low so the board doesn't reset. |
+| `device.py` | Serial auto-detection (CH340 first, then CP210x, then ESP32 native USB) and reconnects. It opens the port with DTR/RTS low so the board doesn't reset. |
 | `install.py` | Edits `~/.claude/settings.json` idempotently, with a backup, and writes the Windows login item. |
 | `i18n.py` | Language (`GOTCHI_LANG` or the system locale) and the texts the bridge sends. |
 | `screenshot.py`, `demo.py` | Turn the board's screenshot rows into a PNG; made-up data for `--demo`. |

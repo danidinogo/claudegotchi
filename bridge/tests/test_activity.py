@@ -60,3 +60,14 @@ def test_spanish_texts(monkeypatch):
     assert i18n.detect() == "es"
     monkeypatch.setenv("GOTCHI_LANG", "klingon")
     assert i18n.detect() == "en"
+
+
+def test_find_port_prefers_usb_serial_chips(monkeypatch):
+    from types import SimpleNamespace
+
+    from claudegotchi import device
+    ports = [SimpleNamespace(device="COM5", vid=0x303A), SimpleNamespace(device="COM3", vid=None),
+             SimpleNamespace(device="COM7", vid=0x1A86)]
+    monkeypatch.setattr(device.serial.tools.list_ports, "comports", lambda: ports)
+    assert device.find_port() == "COM7"
+    assert device.find_port("COM9") == "COM9"

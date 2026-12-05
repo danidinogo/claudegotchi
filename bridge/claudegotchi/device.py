@@ -12,16 +12,17 @@ import serial.tools.list_ports
 
 log = logging.getLogger(__name__)
 
-KNOWN_VIDS = {0x1A86, 0x10C4, 0x303A}   # CH340, CP210x, Espressif native USB
+# USB-serial chips the supported boards use, most likely first. Espressif native USB
+# (ESP32-S3/C3) comes last: it is often some other ESP32 project plugged in.
+KNOWN_VIDS = (0x1A86, 0x10C4, 0x303A)   # CH340, CP210x, Espressif native USB
 
 
 def find_port(preferred: str | None = None) -> str | None:
     if preferred:
         return preferred
-    for p in serial.tools.list_ports.comports():
-        if p.vid in KNOWN_VIDS:
-            return p.device
-    return None
+    ports = [p for p in serial.tools.list_ports.comports() if p.vid in KNOWN_VIDS]
+    ports.sort(key=lambda p: (KNOWN_VIDS.index(p.vid), p.device))
+    return ports[0].device if ports else None
 
 
 class Device(threading.Thread):
