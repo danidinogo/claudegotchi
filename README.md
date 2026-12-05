@@ -29,7 +29,7 @@ It thinks while Claude thinks, scurries around while Claude edits your files, an
 </tr>
 <tr>
 <td><img src="docs/images/codes.png" alt="Two login codes received by email"></td>
-<td><b>Login codes from your email (optional).</b> It watches your IMAP inboxes for verification codes and magic links, beeps when one arrives, and copies it to your PC's clipboard when you tap it.</td>
+<td><b>Login codes from your email (optional).</b> It watches your IMAP inboxes for verification codes and magic links, beeps when one arrives, and when you tap it copies the code to your PC's clipboard or opens the link in your browser.</td>
 </tr>
 <tr>
 <td><img src="docs/images/gacha.png" alt="The gacha screen with the active pet, the collection counter and the Roll button"></td>

@@ -27,6 +27,7 @@ TEXT = {
     "agent": ("Agent: {}", "Agente: {}"),
     "planning": ("Planning", "Planificando"),
     "copied": ("Copied!", "Copiado!"),
+    "opened": ("Opened in browser", "Abierto en el navegador"),
     "no_coins": ("Not enough coins", "Te faltan monedas"),
     "link": ("LINK", "ENLACE"),
     "model": ("Model", "Modelo"),

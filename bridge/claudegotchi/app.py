@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -65,7 +66,13 @@ class App:
                 self.sent.clear()                       # resend everything
         elif t == "copy":
             text = self.mail.clipboard_for(int(msg.get("id", -1)))
-            if text:
+            if text and text.startswith(("https://", "http://")):
+                # a magic sign-in link: open it in the default browser
+                if webbrowser.open(text):
+                    self.device.send({"t": "toast", "txt": t("opened"), "ms": 1500})
+                else:
+                    log.warning("could not open a browser for the sign-in link")
+            elif text:
                 try:
                     copy_to_clipboard(text)
                     self.device.send({"t": "toast", "txt": t("copied"), "ms": 1500})

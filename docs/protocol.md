@@ -31,7 +31,7 @@ Pet indices refer to the order in `bridge/claudegotchi/pets.json`, which is the 
 | `{"t":"roll"}` | The Roll button was pressed. |
 | `{"t":"use","i":11}` | An owned pet was made the active one. |
 | `{"t":"refresh"}` | The usage tab was tapped. The bridge ignores it if it fetched less than 60 s ago. |
-| `{"t":"copy","id":3}` | A code was tapped. The bridge copies it to the clipboard and answers with a toast. |
+| `{"t":"copy","id":3}` | A code was tapped. The bridge copies a code to the clipboard, or opens a sign-in link in the default browser, and answers with a toast. |
 
 ### Screenshots
 
