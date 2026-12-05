@@ -6,12 +6,12 @@ From an unopened board to a pet reacting to Claude Code. It takes about 15 minut
 
 | Board | Status | Build env |
 |---|---|---|
-| **ESP32-2432S028R** (2.8" 320×240, ILI9341, resistive touch, one micro-USB port) | ✅ Tested | `cyd` |
+| **ESP32-2432S028R** (2.8" 320×240, ILI9341, resistive touch, a single USB port, USB-C or micro-USB) | ✅ Tested | `cyd` |
 | **ESP32-2432S028R "2USB"** (same, ST7789 panel, micro-USB + USB-C) | 🟡 Builds; not tested on hardware yet | `cyd2usb` |
 | ESP32-2432S028**C** (capacitive touch) | ❌ Not yet: needs a driver for its capacitive touch controller | n/a |
 | Other "CYD" sizes (3.5" ESP32-3248S035, 2.4" ESP32-2432S024…) or ESP32-S3 displays | ❌ Not yet. See [porting.md](porting.md) | n/a |
 
-The ESP32-2432S028R is sold as "Cheap Yellow Display" or "ESP32 2.8 inch TFT touch" on AliExpress and Amazon, for about $12–20. If the listing shows a yellow PCB with one micro-USB port, you have the tested board. If yours has two USB ports, use `cyd2usb`, and please [open an issue](../../issues) to say whether it works.
+The ESP32-2432S028R is sold as "Cheap Yellow Display" or "ESP32 2.8 inch TFT touch" on AliExpress and Amazon, for about $12–20. If the listing shows a yellow PCB with a single USB port (USB-C or micro-USB), you have the tested board. If yours has two USB ports, use `cyd2usb`, and please [open an issue](../../issues) to say whether it works.
 
 You also need a **data** USB cable. Some cables only carry power; if the PC doesn't see the board, try another one.
 

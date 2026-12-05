@@ -2,11 +2,11 @@
 
 ## Board
 
-**ESP32-2432S028R**, the "Cheap Yellow Display": an ESP32-WROOM-32 (4 MB flash), a 2.8" 320×240 SPI TFT, an XPT2046 resistive touch controller, an RGB LED, a speaker output and a light sensor.
+**ESP32-2432S028R**, the "Cheap Yellow Display": an ESP32-WROOM-32 (4 MB flash), a 2.8" 320×240 SPI TFT, an XPT2046 resistive touch controller, an RGB LED, a connector for an optional 8 Ω speaker (not included; without one the board is silent) and a light sensor.
 
 | Variant | Panel | PlatformIO env |
 |---|---|---|
-| One micro-USB port | ILI9341 | `cyd` (default) |
+| A single USB port (USB-C or micro-USB) | ILI9341 | `cyd` (default) |
 | USB-C + micro-USB | ST7789 | `cyd2usb` |
 
 Pins (both variants):

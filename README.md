@@ -60,7 +60,7 @@ The board needs no WiFi and stores no credentials. See [architecture](docs/archi
 
 | Board | Status |
 |---|---|
-| **ESP32-2432S028R** "Cheap Yellow Display", 2.8" ILI9341, one micro-USB port | ✅ Tested |
+| **ESP32-2432S028R** "Cheap Yellow Display", 2.8" ILI9341, a single USB port (USB-C on the tested unit; older ones use micro-USB) | ✅ Tested |
 | ESP32-2432S028R "2USB" (ST7789, micro-USB + USB-C) | 🟡 Builds, not tested on hardware yet |
 | Capacitive-touch, 3.5", ESP32-S3 boards | ❌ Not yet: see the [porting guide](docs/porting.md) |
 
