@@ -60,11 +60,11 @@ class App:
 
     # ---- device -> PC --------------------------------------------------------------
     def on_device(self, msg: dict) -> None:
-        t = msg.get("t")
-        if t == "hello":
+        kind = msg.get("t")
+        if kind == "hello":
             with self.lock:
                 self.sent.clear()                       # resend everything
-        elif t == "copy":
+        elif kind == "copy":
             text = self.mail.clipboard_for(int(msg.get("id", -1)))
             if text and text.startswith(("https://", "http://")):
                 # a magic sign-in link: open it in the default browser
@@ -78,19 +78,19 @@ class App:
                     self.device.send({"t": "toast", "txt": t("copied"), "ms": 1500})
                 except Exception as e:
                     log.warning("clipboard failed: %s", e)
-        elif t == "refresh":
+        elif kind == "refresh":
             self.usage.refresh_now()
-        elif t == "pet":
+        elif kind == "pet":
             self.game.pet()
-        elif t == "clean":
+        elif kind == "clean":
             self.game.clean()
-        elif t == "roll":
+        elif kind == "roll":
             res = self.game.roll()
             if res:
                 self._push(res, force=True)
             else:
                 self.device.send({"t": "toast", "txt": t("no_coins"), "ms": 1500})
-        elif t == "use":
+        elif kind == "use":
             pets = self.game.pets
             i = int(msg.get("i", -1))
             if 0 <= i < len(pets):
