@@ -156,8 +156,11 @@ class UsagePoller(threading.Thread):
             except urllib.error.HTTPError as e:
                 self.error = f"HTTP {e.code}"
                 if e.code == 429:
+                    # Retry-After can be missing or "0": never retry sooner than the normal
+                    # interval, and back off further while the 429s keep coming
                     retry = e.headers.get("Retry-After") if e.headers else None
-                    backoff = int(retry) if retry and retry.isdigit() else 300
+                    hinted = int(retry) if retry and retry.isdigit() else 0
+                    backoff = min(max(hinted, self.interval, backoff * 2), 1800)
                     self._blocked_until = time.time() + backoff
                 else:
                     backoff = min(backoff * 2, 600)

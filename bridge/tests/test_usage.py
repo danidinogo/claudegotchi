@@ -33,3 +33,31 @@ def test_without_opt_in_the_token_is_only_read():
     write_creds(-60)
     with pytest.raises(RuntimeError, match="expired"):
         usage.UsagePoller()._access_token()
+
+
+def test_429_with_retry_after_zero_backs_off():
+    import email.message
+    import urllib.error
+
+    import pytest
+
+    from claudegotchi.usage import UsagePoller
+
+    p = UsagePoller(interval=120)
+    headers = email.message.Message()
+    headers["Retry-After"] = "0"
+
+    def fetch():
+        raise urllib.error.HTTPError("u", 429, "Too Many Requests", headers, None)
+
+    waits = []
+
+    def wait(s):
+        waits.append(s)
+        if len(waits) == 4:
+            raise StopIteration
+    p._fetch = fetch
+    p._kick.wait = wait
+    with pytest.raises(StopIteration):
+        p.run()
+    assert waits == [240, 480, 960, 1800]

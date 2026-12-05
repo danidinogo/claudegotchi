@@ -183,7 +183,11 @@ int scenePoopAt(int x, int y) {
 }
 
 void sceneDrawRegion(TFT_eSPI &tft, const Rect &r) {
-  tft.setViewport(r.x, r.y, r.w, r.h, false);
+  // Clouds and the sun can reach above the stage: never paint over the top bar
+  // or the status line.
+  int y0 = max<int>(r.y, STAGE_Y0), y1 = min<int>(r.y + r.h, STAGE_Y1);
+  if (y1 <= y0 || r.w <= 0) return;
+  tft.setViewport(r.x, y0, r.w, y1 - y0, false);
   sceneDraw(tft, 0, 0);
   tft.resetViewport();
 }

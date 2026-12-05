@@ -41,7 +41,6 @@ const char *const TEXT[S_COUNT][LANG_COUNT] = {
     {"No answer from the PC",          "Sin respuesta del PC"},
     {"Clean! +2 coins",                "Limpio! +2 monedas"},
     {"Not enough coins",               "Te faltan monedas"},
-    {"Copying to clipboard...",        "Copiando al portapapeles..."},
     {"Refreshing...",                  "Actualizando..."},
     {"Calibrating: tap the cross",     "Calibrando: toca la cruz"},
 };

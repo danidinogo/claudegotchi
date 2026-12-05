@@ -511,9 +511,8 @@ void uiTouch(int x, int y) {
     case SCR_CODES: {
       int i = (y - CODE_ROW_Y) / CODE_ROW_H;
       if (y >= CODE_ROW_Y && i >= 0 && i < S.codes.count) {
+        // the bridge answers with "Copied!" or "Opened in browser"
         linkSend("copy", "id", S.codes.items[i].id);
-        strlcpy(S.toast, T(S_COPYING), sizeof S.toast);
-        S.toastUntil = millis() + 1500;
       }
       break;
     }
