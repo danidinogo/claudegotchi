@@ -68,7 +68,7 @@ The board needs no WiFi and stores no credentials. See [architecture](docs/archi
 |---|---|
 | Windows | ✅ Tested, autostart included |
 | Linux | 🟡 Should work. Run `claudegotchi` at login yourself |
-| macOS | 🟡 Tested on one Mac: the usage limits are read from the Keychain, autostart is a LaunchAgent |
+| macOS | 🟡 Tested on one Mac: the usage limits are read from the Keychain, autostart is a LaunchAgent. See the [known issues](docs/getting-started.md#known-issues-on-macos) |
 
 ## Quick start
 

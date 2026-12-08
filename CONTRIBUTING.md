@@ -45,6 +45,7 @@ If your change affects the screen, attach before and after screenshots. Run `cla
 
 ## Ideas
 
+- macOS: find the Keychain item when `CLAUDE_CONFIG_DIR` is set, and test on more Macs (see the known issues in [getting-started.md](docs/getting-started.md#known-issues-on-macos)).
 - Linux: start the bridge at login (a systemd user service from `claudegotchi install`).
 - More languages: add a column to `firmware/src/i18n.cpp` and to `bridge/claudegotchi/i18n.py`.
 - Other boards: CYD variants with a capacitive touch screen, the ESP32-S3 displays.

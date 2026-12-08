@@ -101,6 +101,16 @@ Restart the bridge after editing: `claudegotchi restart`.
 | The pet never reacts to Claude Code | Check that `~/.claude/settings.json` has the `http://127.0.0.1:47615/hook` hooks, and restart Claude Code. |
 | Taps land in the wrong place | Recalibrate: hold the tab bar for 3 s. |
 
+### Known issues on macOS
+
+macOS support has been tested on a single Mac so far. If you hit one of these, a report or a PR is welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+| Issue | Workaround |
+|---|---|
+| macOS asks whether `security` may use the "Claude Code-credentials" Keychain item. The bridge reads your Claude login through `/usr/bin/security`, and the item may only trust Claude Code. | Choose **Always Allow**. If you clicked Deny, open Keychain Access, find "Claude Code-credentials", and add `/usr/bin/security` under **Access Control**. |
+| The usage tab stays at `--` and the log says `no Claude Code credentials in the Keychain`, while you use a custom `CLAUDE_CONFIG_DIR`. Claude Code may then store the login under a different Keychain item name, which the bridge doesn't look for yet. | Run `security dump-keychain \| grep "Claude Code-credentials"` to find the item's real name, and open an issue with it. Without `CLAUDE_CONFIG_DIR` the default name is used. |
+| `GOTCHI_OAUTH_REFRESH=1` has no effect. The bridge never writes to the Keychain. | Use Claude Code now and then: it refreshes the token itself. |
+
 ## Screenshots of your own device
 
 ```bash
