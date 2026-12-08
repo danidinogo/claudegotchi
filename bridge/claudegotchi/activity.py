@@ -177,7 +177,9 @@ def serve(activity: Activity, port: int, routes: dict[str, Route] | None = None)
             pass
 
     class Server(ThreadingHTTPServer):
-        allow_reuse_address = False      # on Windows reuse would let a 2nd bridge bind too
+        # Windows: reuse would let a 2nd bridge bind too. POSIX: it never does, and without it
+        # a restart fails for ~30 s while the last hook connections sit in TIME_WAIT.
+        allow_reuse_address = not hasattr(socket, "SO_EXCLUSIVEADDRUSE")
         daemon_threads = True
 
         def server_bind(self):

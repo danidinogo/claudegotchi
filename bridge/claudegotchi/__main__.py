@@ -108,8 +108,8 @@ def main(argv: list[str] | None = None) -> None:
     from .app import App
     try:
         app = App(args.port, args.http_port, args.usage_interval, demo_mode=args.demo)
-    except OSError:
-        logging.error("port %d busy: the bridge is probably already running", args.http_port)
+    except OSError as e:
+        logging.error("port %d busy: the bridge is probably already running (%s)", args.http_port, e)
         sys.exit(1)
     app.run()
 
