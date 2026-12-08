@@ -68,7 +68,7 @@ The board needs no WiFi and stores no credentials. See [architecture](docs/archi
 |---|---|
 | Windows | ✅ Tested, autostart included |
 | Linux | 🟡 Should work. Run `claudegotchi` at login yourself |
-| macOS | 🟡 Everything except the usage limits: Claude Code keeps its credentials in the Keychain |
+| macOS | 🟡 Tested on one Mac: the usage limits are read from the Keychain, autostart is a LaunchAgent |
 
 ## Quick start
 
@@ -86,7 +86,7 @@ The [step-by-step guide](docs/getting-started.md) covers drivers, the BOOT butto
 
 | Command | What it does |
 |---|---|
-| `claudegotchi install` / `uninstall` | Add or remove the Claude Code hooks and the login item. Your other hooks are left untouched. |
+| `claudegotchi install` / `uninstall` | Add or remove the Claude Code hooks and the login item (Windows Startup folder, macOS LaunchAgent). Your other hooks are left untouched. |
 | `claudegotchi stop` / `restart` | Stop the background bridge (for example to flash the board), or start it again. |
 | `claudegotchi -v` | Run in the foreground with debug logs. |
 | `claudegotchi --demo` | Run with made-up data and a throwaway game, for screenshots and videos. |
@@ -113,7 +113,7 @@ tools/      flashing helper for boards whose auto-reset fails
 
 ## Contributing
 
-New pets, boards, languages and macOS support are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md).
+New pets, boards, languages and Linux autostart are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security reports go through [SECURITY.md](SECURITY.md).
 
 ## License
 

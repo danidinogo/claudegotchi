@@ -8,6 +8,8 @@ def isolated_home(tmp_path, monkeypatch):
 
     monkeypatch.setattr(game, "STATE_FILE", tmp_path / "game.json")
     monkeypatch.setattr(install, "SETTINGS", tmp_path / "settings.json")
+    monkeypatch.setattr(install, "AGENT", tmp_path / "LaunchAgents" / "com.claudegotchi.bridge.plist")
+    monkeypatch.setattr(install, "HOME", tmp_path / ".claudegotchi")
     monkeypatch.setattr(usage, "CREDS", tmp_path / ".credentials.json")
     monkeypatch.delenv("GOTCHI_OAUTH_REFRESH", raising=False)
     return tmp_path

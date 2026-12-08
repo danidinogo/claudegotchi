@@ -45,7 +45,7 @@ If your change affects the screen, attach before and after screenshots. Run `cla
 
 ## Ideas
 
-- macOS: read the Claude Code credentials from the Keychain.
+- Linux: start the bridge at login (a systemd user service from `claudegotchi install`).
 - More languages: add a column to `firmware/src/i18n.cpp` and to `bridge/claudegotchi/i18n.py`.
 - Other boards: CYD variants with a capacitive touch screen, the ESP32-S3 displays.
 - Sound on/off and other settings, stored on the board.

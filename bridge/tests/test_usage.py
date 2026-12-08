@@ -61,3 +61,15 @@ def test_429_with_retry_after_zero_backs_off():
     with pytest.raises(StopIteration):
         p.run()
     assert waits == [240, 480, 960, 1800]
+
+
+def test_macos_reads_the_keychain_when_there_is_no_file(monkeypatch):
+    monkeypatch.setattr(usage.sys, "platform", "darwin")
+    monkeypatch.setenv("GOTCHI_OAUTH_REFRESH", "1")      # ignored: the Keychain is never written
+    doc = {"claudeAiOauth": {"accessToken": "kc", "refreshToken": "r", "expiresAt": 1}}
+    monkeypatch.setattr(usage.subprocess, "run", lambda *a, **k:
+                        usage.subprocess.CompletedProcess(a, 0, json.dumps(doc), ""))
+    with pytest.raises(RuntimeError, match="expired"):
+        usage.UsagePoller()._access_token()
+    doc["claudeAiOauth"]["expiresAt"] = int((time.time() + 3600) * 1000)
+    assert usage.UsagePoller()._access_token() == "kc"

@@ -59,7 +59,7 @@ claudegotchi install
 `install` does two things, and you can undo both with `claudegotchi uninstall`:
 
 1. **It adds HTTP hooks to `~/.claude/settings.json`.** It saves a backup first and keeps your existing hooks. Claude Code then reports every event to the bridge at `127.0.0.1:47615`. Sessions that are already open pick up the hooks after a restart.
-2. **It starts the bridge at login (Windows) and starts it now.** On macOS and Linux, run `claudegotchi` yourself, or add it to your login items or a systemd user service.
+2. **It starts the bridge at login and starts it now.** On Windows it adds a script to the Startup folder; on macOS a LaunchAgent (`~/Library/LaunchAgents/com.claudegotchi.bridge.plist`). On Linux, run `claudegotchi` yourself or add a systemd user service.
 
 Within a few seconds the board turns its link dot green and shows your limits.
 
@@ -68,7 +68,7 @@ Within a few seconds the board turns its link dot green and shows your limits.
 - **Pet tab.** Send a prompt in Claude Code: the pet should start thinking, then working. When Claude asks for permission it jumps and beeps.
 - **Usage tab.** It shows your 5-hour and weekly limits. If they stay as `--`, open the log at `~/.claudegotchi/bridge.log`:
   - `expired`: use Claude Code once so it refreshes its token, or set `GOTCHI_OAUTH_REFRESH=1` (see below).
-  - no credentials file: on macOS Claude Code keeps them in the Keychain, which isn't supported yet.
+  - no credentials file: on Linux and Windows, log in to Claude Code once. On macOS the bridge reads them from the Keychain (`Claude Code-credentials`); if macOS asks whether `security` may read that item, choose **Always Allow**.
 - **Health check.** `curl http://127.0.0.1:47615/` returns the current mood.
 
 ## 6. Fine-tune on the device
@@ -86,7 +86,7 @@ Copy `bridge/.env.example` to `~/.claudegotchi/.env` and edit it:
 |---|---|
 | `GOTCHI_LANG` | `en` or `es`. By default the system language, else English. |
 | `GOTCHI_PORT` | Pin the serial port, if auto-detection picks the wrong one. |
-| `GOTCHI_OAUTH_REFRESH=1` | The bridge refreshes an expired Claude token itself. Off by default: Claude Code refreshes it when you use it. |
+| `GOTCHI_OAUTH_REFRESH=1` | The bridge refreshes an expired Claude token itself. Off by default: Claude Code refreshes it when you use it. Ignored on macOS: the bridge never writes to the Keychain. |
 | `GOTCHI_MAIL_ACCOUNTS` and `GOTCHI_MAIL_<NAME>_*` | IMAP mailboxes to watch for login codes. With Gmail, use an [app password](https://myaccount.google.com/apppasswords) and `imap.gmail.com`. |
 
 Restart the bridge after editing: `claudegotchi restart`.
