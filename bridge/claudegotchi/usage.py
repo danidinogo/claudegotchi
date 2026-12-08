@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import logging
 import os
+import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -26,6 +28,7 @@ from .i18n import t
 log = logging.getLogger(__name__)
 
 CREDS = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / ".credentials.json"
+KEYCHAIN_SERVICE = "Claude Code-credentials"
 USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
 TOKEN_URL = "https://platform.claude.com/v1/oauth/token"
 CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
@@ -56,6 +59,15 @@ def _http_json(url: str, *, headers: dict, body: dict | None = None, timeout: in
         return json.loads(r.read().decode())
 
 
+def _read_keychain() -> dict:
+    """macOS: Claude Code keeps its OAuth credentials in the login Keychain."""
+    out = subprocess.run(["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"],
+                         capture_output=True, text=True, timeout=30)
+    if out.returncode != 0:
+        raise RuntimeError(f"no Claude Code credentials in the Keychain ({out.stderr.strip()})")
+    return json.loads(out.stdout)
+
+
 class UsagePoller(threading.Thread):
     def __init__(self, interval: int = 60):
         super().__init__(daemon=True, name="usage")
@@ -74,14 +86,21 @@ class UsagePoller(threading.Thread):
 
     # ---- credentials -----------------------------------------------------------
     def _read_creds(self) -> dict:
-        return json.loads(CREDS.read_text(encoding="utf-8"))
+        if CREDS.exists() or sys.platform != "darwin":
+            return json.loads(CREDS.read_text(encoding="utf-8"))
+        return _read_keychain()
+
+    @staticmethod
+    def _from_keychain() -> bool:
+        return sys.platform == "darwin" and not CREDS.exists()
 
     def _access_token(self, force_refresh: bool = False) -> str:
         with self._lock:
             doc = self._read_creds()
             oauth = doc["claudeAiOauth"]
             expires = oauth.get("expiresAt", 0) / 1000
-            if not refresh_enabled():
+            if not refresh_enabled() or self._from_keychain():
+                # Keychain credentials are read-only here: Claude Code refreshes them
                 if expires and expires < time.time():
                     raise RuntimeError("access token expired; open Claude Code to refresh it "
                                        "(or set GOTCHI_OAUTH_REFRESH=1)")
@@ -117,7 +136,7 @@ class UsagePoller(threading.Thread):
         try:
             return call(self._access_token())
         except urllib.error.HTTPError as e:
-            if e.code != 401 or not refresh_enabled():
+            if e.code != 401 or not refresh_enabled() or self._from_keychain():
                 raise
             return call(self._access_token(force_refresh=True))
 

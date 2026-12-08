@@ -1,6 +1,7 @@
 """Wire ClaudeGotchi into Claude Code and the login session.
 
   claudegotchi install      add HTTP hooks to ~/.claude/settings.json + autostart at login
+                            (Windows: Startup folder; macOS: a LaunchAgent)
   claudegotchi uninstall    undo both
 
 The settings file is backed up first, existing hooks are left untouched and
@@ -23,6 +24,45 @@ URL = f"http://127.0.0.1:{PORT}/hook"
 EVENTS = ["SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse",
           "PostToolUseFailure", "PermissionRequest", "Notification", "Stop", "StopFailure"]
 STARTUP = Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/Startup/ClaudeGotchi.vbs"
+AGENT_LABEL = "com.claudegotchi.bridge"
+AGENT = Path.home() / "Library/LaunchAgents" / f"{AGENT_LABEL}.plist"
+
+
+def launch_agent_plist() -> str:
+    """macOS LaunchAgent: start at login, restart after a crash but not after `stop`."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>{AGENT_LABEL}</string>
+  <key>ProgramArguments</key><array><string>{sys.executable}</string><string>-m</string><string>claudegotchi</string></array>
+  <key>WorkingDirectory</key><string>{HOME}</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardErrorPath</key><string>{HOME / "launchd.err"}</string>
+</dict></plist>
+"""
+
+
+def _launchctl(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["launchctl", *args], capture_output=True, text=True)
+
+
+def _edit_launch_agent(remove: bool) -> None:
+    domain = f"gui/{os.getuid()}"
+    _launchctl("bootout", f"{domain}/{AGENT_LABEL}")
+    if remove:
+        AGENT.unlink(missing_ok=True)
+        print("autostart removed")
+        return
+    HOME.mkdir(exist_ok=True)
+    AGENT.parent.mkdir(parents=True, exist_ok=True)
+    AGENT.write_text(launch_agent_plist(), encoding="utf-8")
+    print(f"autostart: {AGENT}")
+    time.sleep(1)  # let a bridge we just booted out release its port
+    out = _launchctl("bootstrap", domain, str(AGENT))
+    print("bridge started (log: ~/.claudegotchi/bridge.log)" if out.returncode == 0
+          else f"could not start the bridge: {out.stderr.strip()}")
 
 
 def is_ours(group: dict) -> bool:
@@ -51,8 +91,11 @@ def edit_settings(remove: bool) -> None:
 
 
 def edit_autostart(remove: bool) -> None:
+    if sys.platform == "darwin":
+        _edit_launch_agent(remove)
+        return
     if sys.platform != "win32":
-        print("autostart: only automated on Windows; add `claudegotchi` to your login items")
+        print("autostart: only automated on Windows and macOS; add `claudegotchi` to your login items")
         return
     if remove:
         STARTUP.unlink(missing_ok=True)
@@ -70,7 +113,11 @@ def edit_autostart(remove: bool) -> None:
 
 
 def start_background() -> None:
-    """Start a windowless bridge (Windows); elsewhere run `claudegotchi` yourself."""
+    """Start the background bridge (Windows, or macOS once installed); elsewhere run `claudegotchi` yourself."""
+    if sys.platform == "darwin" and AGENT.exists():
+        _launchctl("kickstart", f"gui/{os.getuid()}/{AGENT_LABEL}")
+        print("bridge started (log: ~/.claudegotchi/bridge.log)")
+        return
     if sys.platform != "win32":
         print("start it with: claudegotchi")
         return
